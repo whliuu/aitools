@@ -35,6 +35,12 @@ This directory contains MCP server source projects only.
   - Own install script: `dqm/scripts/install.sh`
   - Own registry output target (in shared deploy tree):
     - `<deploy-root>/dqm/registry/mcp-servers.json`
+- `online-dqm-histos/`
+  - Source for the Online DQM histograms MCP server: the per-run
+    `Mu2eHistos_Run<N>.root` files of the running DAQ's DQM jobs (on
+    mu2e-dl-01), as summaries and PNG plots the chat shows. Runs on the machine
+    with the files, not in the shared deploy tree; mikey-authenticated, listed
+    in the online registry. See `online-dqm-histos/README.md`.
 - `agentlog/`
   - Source for the agentlog MCP server: a Postgres-backed log where agents file
     reports of investigations (`file_report`, `comment_on_report`,

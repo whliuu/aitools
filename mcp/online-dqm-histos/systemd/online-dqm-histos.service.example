@@ -1,0 +1,25 @@
+# Template: replace __INSTALL__ (the folder holding venv/) and __KEYS__ (the
+# mikey keys file), then install as a systemd --user unit (see ../README.md).
+# Needs linger for the account so it survives logout.
+#
+# It runs on a DAQ machine: low CPU and I/O priority, a memory cap, and at
+# most 4 tool calls at once (--max-concurrent).
+
+[Unit]
+Description=online-dqm-histos (read-only MCP server for Online DQM histograms)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=MIKEY_KEYS_FILE=__KEYS__
+Environment=MPLBACKEND=Agg
+ExecStart=__INSTALL__/venv/bin/online-dqm-histos --data-dir /data/DAQ/DQM --host 0.0.0.0 --port 8104 --max-concurrent 4
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=2G
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

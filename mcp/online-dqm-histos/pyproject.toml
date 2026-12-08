@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+# Version comes from the nearest git tag (setuptools_scm), not a hand-maintained
+# field here -- see ../registry/pyproject.toml's comment for why.
+[tool.setuptools_scm]
+root = "../.."
+
+[project]
+name = "online-dqm-histos"
+dynamic = ["version"]
+description = "Read-only streamable-HTTP MCP server for Online DQM histograms (per-run Mu2eHistos ROOT files), with PNG plots, mikey-authenticated"
+readme = "README.md"
+requires-python = ">=3.10"
+# No ROOT: uproot reads the files, matplotlib (Agg) draws them.
+dependencies = [
+  "mcp>=2.0.0",
+  "mikey @ git+https://github.com/Mu2e/aitools#subdirectory=mcp/mikey",
+  "uproot>=5",
+  "numpy",
+  "matplotlib",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+online-dqm-histos = "online_dqm_histos.server:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
