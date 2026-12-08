@@ -68,13 +68,19 @@ journalctl --user -u online-dqm-histos -f
 ## What it needs from the machine's admins
 
 1. **Linger** for the account, so the unit survives logout:
-   `loginctl enable-linger <user>` (root).
-2. **firewalld**: the port (8104 by default) open to the online hep-genesis
-   host only, e.g. `firewall-cmd --permanent --add-rich-rule='rule family=ipv4
-   source address=<mu2e-worker-01 IP> port port=8104 protocol=tcp accept'`.
-3. **The online MCP registry** (mu2e-worker-01:8100) lists it with its full
-   URL, `http://mu2e-dl-01.fnal.gov:8104/mcp`, token yes; and the online site
-   enables the server.
+   `loginctl enable-linger <user>` (root). Without it, a crontab `@reboot`
+   line plus a periodic restart-if-down line is the root-free fallback.
+2. **The port reachable from the online hep-genesis host.** On mu2e-dl-01 it
+   already is (tested 2026-12-07: firewalld runs, but mu2e-worker-01 reached a
+   test listener on 8104), so mikey auth is what keeps others out. On another
+   host, test first: `python3 -m http.server 8104 --bind <host IP>` in an empty
+   folder there, `curl http://<host>:8104/` from the client host.
+3. **The online site lists it.** A direct entry in the online site's
+   `servers.json` is enough (no registry needed):
+   `{"name": "online-dqm-histos", "transport": "streamable-http",
+   "url": "http://mu2e-dl-01.fnal.gov:8104/mcp", "auth": "mikey-online"}`,
+   with dl-01 checking the online keys file, so the token worker-01 already
+   sends works. A registry entry is optional (for other clients).
 
 ## Tests
 
